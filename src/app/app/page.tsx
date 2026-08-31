@@ -262,9 +262,9 @@ export default async function Dashboard({
 
       {/* Planner */}
       <section className="mt-10">
-        <div className="mb-4 border-b border-ink pb-2">
-          <h2 className="display text-[20px] font-extrabold tracking-tight">Monthly plan - {monthLabel(range.anchor)}</h2>
-          <p className="mt-1 text-[14px] text-ink-soft">Decide where the money goes. Flexible envelopes fill as you record real spending.</p>
+        <div className="mb-4 flex items-baseline justify-between gap-3">
+          <h2 className="display text-[22px] font-extrabold tracking-tight">Monthly plan</h2>
+          <span className="text-[13px] font-medium text-ink-faint">{monthLabel(range.anchor)}</span>
         </div>
         <Planner month={range.anchor} envelopes={envViews} netWorth={nwViews} spentByCategory={anchorSpent} />
       </section>

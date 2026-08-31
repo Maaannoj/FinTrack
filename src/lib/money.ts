@@ -6,7 +6,23 @@ export type MoneyFns = {
   signed: (v: number) => string;
   compact: (v: number) => string;
   code: string;
+  symbol: string;
 };
+
+function symbolFor(currency: string): string {
+  try {
+    const parts = new Intl.NumberFormat(localeFor(currency), {
+      style: "currency",
+      currency,
+      currencyDisplay: "narrowSymbol",
+      maximumFractionDigits: 0,
+    }).formatToParts(0);
+    const p = parts.find((x) => x.type === "currency");
+    return p ? p.value : currency;
+  } catch {
+    return currency;
+  }
+}
 
 function localeFor(currency: string): string | undefined {
   if (currency === "INR") return "en-IN";
@@ -33,7 +49,7 @@ export function makeMoney(currency = "INR"): MoneyFns {
   const money = (v: number) => plain.format(Math.round(Math.abs(v)));
   const signed = (v: number) => (v < 0 ? "-" : "") + money(v);
   const compact = (v: number) => (v < 0 ? "-" : "") + comp.format(Math.round(Math.abs(v)));
-  return { money, signed, compact, code: currency };
+  return { money, signed, compact, code: currency, symbol: symbolFor(currency) };
 }
 
 // Convenience default (INR) for any non-user-scoped spot.
