@@ -64,7 +64,7 @@ export function ChartsBoard({ charts, defaults }: { charts: ChartDef[]; defaults
             Choose charts
           </button>
           {open && (
-            <div className="absolute right-0 z-20 mt-2 max-h-[360px] w-64 overflow-auto rounded-md border border-rule bg-card p-2 shadow-xl">
+            <div className="absolute right-0 z-20 mt-2 max-h-[360px] w-64 max-w-[80vw] overflow-auto rounded-md border border-rule bg-card p-2 shadow-xl">
               {charts.map((c) => {
                 const on = selected.includes(c.id);
                 return (

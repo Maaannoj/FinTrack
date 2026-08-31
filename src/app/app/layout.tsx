@@ -15,32 +15,41 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   return (
     <CurrencyProvider currency={user.currency}>
-      <div className="relative min-h-screen pb-20 md:pb-0">
+      <div className="relative min-h-screen overflow-x-hidden pb-20 md:pb-0">
         <MovingBg intensity={0.6} />
 
         <header className="sticky top-0 z-30 border-b border-rule bg-paper/85 backdrop-blur">
-          <div className="mx-auto flex max-w-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-            <div className="flex items-center gap-6">
-              <Link href="/app" aria-label="FinTrack home">
+          <div className="mx-auto flex max-w-wrap items-center justify-between gap-2 px-3 py-3 sm:px-6">
+            <div className="flex min-w-0 items-center gap-4 sm:gap-6">
+              <Link href="/app" aria-label="FinTrack home" className="shrink-0">
                 <Logo tone="auto" />
               </Link>
               <TopNav />
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex shrink-0 items-center gap-1.5">
               <Link
                 href="/app/converter"
-                className="hidden rounded-xs border border-rule px-3 py-1.5 text-[13px] font-medium text-ink-soft hover:border-ink-soft hover:text-ink sm:inline"
+                aria-label="Currency converter"
+                title="Converter"
+                className="flex h-8 w-8 items-center justify-center rounded-xs border border-rule text-ink-soft hover:border-ink-soft hover:text-ink"
               >
-                Convert
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M7 10l-3 3 3 3M4 13h16M17 14l3-3-3-3M20 11H4" />
+                </svg>
               </Link>
               <CurrencyMenu current={user.currency} />
               <ThemeToggle />
               <form action={logout}>
                 <button
                   type="submit"
-                  className="rounded-xs border border-rule px-3 py-1.5 text-[13px] font-medium text-ink-soft hover:border-ink-soft hover:text-ink"
+                  aria-label="Sign out"
+                  title="Sign out"
+                  className="flex h-8 items-center gap-1.5 rounded-xs border border-rule px-2 text-[13px] font-medium text-ink-soft hover:border-ink-soft hover:text-ink"
                 >
-                  Sign out
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M15 17l5-5-5-5M20 12H9M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                  </svg>
+                  <span className="hidden sm:inline">Sign out</span>
                 </button>
               </form>
             </div>

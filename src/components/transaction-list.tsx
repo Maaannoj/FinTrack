@@ -120,21 +120,16 @@ function Row({ t }: { t: TxnView }) {
         {t.type === "income" ? "+" : "−"}
         {money(t.amount)}
       </span>
-      <div className="flex items-center gap-1">
-        <button
-          onClick={() => setEditing(true)}
-          className="rounded-[2px] px-2 py-1 text-[12.5px] text-ink-faint hover:bg-card hover:text-ink"
-          aria-label="Edit"
-        >
-          Edit
+      <div className="flex items-center gap-0.5">
+        <button onClick={() => setEditing(true)} className="flex h-7 w-7 items-center justify-center rounded-[3px] text-ink-faint hover:bg-card hover:text-ink" aria-label="Edit" title="Edit">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" />
+          </svg>
         </button>
-        <button
-          onClick={onDelete}
-          disabled={pending}
-          className="rounded-[2px] px-2 py-1 text-[12.5px] text-ink-faint hover:bg-red/10 hover:text-red disabled:opacity-50"
-          aria-label="Delete"
-        >
-          {pending ? "…" : "Delete"}
+        <button onClick={onDelete} disabled={pending} className="flex h-7 w-7 items-center justify-center rounded-[3px] text-ink-faint hover:bg-red/10 hover:text-red disabled:opacity-50" aria-label="Delete" title="Delete">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13" />
+          </svg>
         </button>
       </div>
     </li>
