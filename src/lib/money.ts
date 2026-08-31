@@ -1,23 +1,43 @@
-// Currency formatting. Amounts are stored as whole rupees (integers).
+// Currency-aware formatting. Amounts are stored as whole units (integers).
+// Use makeMoney(currency) on the server; useMoney() (see currency-context) on the client.
 
-const inr = new Intl.NumberFormat("en-IN", {
-  maximumFractionDigits: 0,
-});
+export type MoneyFns = {
+  money: (v: number) => string;
+  signed: (v: number) => string;
+  compact: (v: number) => string;
+  code: string;
+};
 
-export function money(value: number): string {
-  return "₹" + inr.format(Math.round(Math.abs(value)));
+function localeFor(currency: string): string | undefined {
+  if (currency === "INR") return "en-IN";
+  return undefined; // let the runtime pick a sensible default grouping
 }
 
-export function signed(value: number): string {
-  return (value < 0 ? "−" : "") + money(value);
+function fmt(currency: string, opts: Intl.NumberFormatOptions): Intl.NumberFormat {
+  try {
+    return new Intl.NumberFormat(localeFor(currency), {
+      style: "currency",
+      currency,
+      currencyDisplay: "narrowSymbol",
+      ...opts,
+    });
+  } catch {
+    // invalid currency code -> fall back to a plain number with the code
+    return new Intl.NumberFormat(undefined, { maximumFractionDigits: 0, ...opts });
+  }
 }
 
-// Compact form for tight spots: ₹1.2L, ₹85k, ₹950
-export function compactMoney(value: number): string {
-  const v = Math.round(Math.abs(value));
-  const sign = value < 0 ? "−" : "";
-  if (v >= 10000000) return sign + "₹" + (v / 10000000).toFixed(v % 10000000 === 0 ? 0 : 1) + "Cr";
-  if (v >= 100000) return sign + "₹" + (v / 100000).toFixed(v % 100000 === 0 ? 0 : 1) + "L";
-  if (v >= 1000) return sign + "₹" + (v / 1000).toFixed(v % 1000 === 0 ? 0 : 1) + "k";
-  return sign + "₹" + v;
+export function makeMoney(currency = "INR"): MoneyFns {
+  const plain = fmt(currency, { maximumFractionDigits: 0 });
+  const comp = fmt(currency, { notation: "compact", maximumFractionDigits: 1 });
+  const money = (v: number) => plain.format(Math.round(Math.abs(v)));
+  const signed = (v: number) => (v < 0 ? "-" : "") + money(v);
+  const compact = (v: number) => (v < 0 ? "-" : "") + comp.format(Math.round(Math.abs(v)));
+  return { money, signed, compact, code: currency };
 }
+
+// Convenience default (INR) for any non-user-scoped spot.
+const inr = makeMoney("INR");
+export const money = inr.money;
+export const signed = inr.signed;
+export const compactMoney = inr.compact;

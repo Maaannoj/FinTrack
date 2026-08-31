@@ -17,10 +17,13 @@ const body = Familjen_Grotesk({
 });
 
 export const metadata: Metadata = {
-  title: "FinTrack — money, tracked honestly",
+  title: "FinTrack",
   description:
-    "A calm personal expense tracker: record what you spend, watch it on a calendar, and see where your money actually goes.",
+    "A calm personal expense tracker. Record what you spend, see it on a calendar, and understand where your money goes.",
 };
+
+// Applies the saved theme before first paint so there is no flash of the wrong theme.
+const themeScript = `(function(){try{var t=localStorage.getItem('ft_theme');if(t==='dark'||t==='light'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();`;
 
 export default function RootLayout({
   children,
@@ -29,7 +32,10 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={`${display.variable} ${body.variable}`}>
-      <body>{children}</body>
+      <body>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        {children}
+      </body>
     </html>
   );
 }

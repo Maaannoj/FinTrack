@@ -7,18 +7,18 @@ import {
   saveNetWorthItem,
   deleteNetWorthItem,
 } from "@/app/app/actions";
-import { money, signed } from "@/lib/money";
+import { useMoney } from "@/components/currency-context";
 
 export type EnvView = { id: string; group: string; name: string; amount: number };
 export type NWView = { id: string; kind: string; name: string; amount: number };
 
 const field =
-  "rounded-xs border border-rule bg-white px-2.5 py-1.5 text-[14px] focus:border-ink focus:outline-none";
+  "rounded-xs border border-rule bg-card px-2.5 py-1.5 text-[14px] focus:border-ink focus:outline-none";
 
 const GROUPS: { key: string; title: string; color: string; note: string }[] = [
-  { key: "fixed", title: "Fixed costs", color: "#2F5A78", note: "Rent, EMIs, bills — same every month." },
+  { key: "fixed", title: "Fixed costs", color: "#2F5A78", note: "Rent, EMIs, bills - same every month." },
   { key: "goals", title: "Savings & goals", color: "#2E6B57", note: "Moved out on payday, before you can spend it." },
-  { key: "flex", title: "Flexible spending", color: "#B78E1F", note: "Day-to-day — bars track your actual spend this month." },
+  { key: "flex", title: "Flexible spending", color: "#B78E1F", note: "Day-to-day - bars track your actual spend this month." },
 ];
 
 export function Planner({
@@ -32,6 +32,7 @@ export function Planner({
   netWorth: NWView[];
   spentByCategory: Record<string, number>;
 }) {
+  const { money, signed } = useMoney();
   const assets = netWorth.filter((n) => n.kind === "asset");
   const debts = netWorth.filter((n) => n.kind === "debt");
   const assetTotal = assets.reduce((s, a) => s + a.amount, 0);
@@ -103,6 +104,7 @@ function Group({
   showBars: boolean;
   spentByCategory: Record<string, number>;
 }) {
+  const { money } = useMoney();
   const total = items.reduce((s, i) => s + i.amount, 0);
   return (
     <section>
@@ -117,7 +119,7 @@ function Group({
 
       <div className="mt-2">
         {items.length === 0 && (
-          <p className="py-2 text-[13px] text-ink-faint">Nothing planned yet — add a line below.</p>
+          <p className="py-2 text-[13px] text-ink-faint">Nothing planned yet - add a line below.</p>
         )}
         {items.map((it) => (
           <EnvRow
@@ -135,6 +137,7 @@ function Group({
 }
 
 function EnvRow({ item, showBar, spent }: { item: EnvView; showBar: boolean; spent: number }) {
+  const { money, signed } = useMoney();
   const [name, setName] = useState(item.name);
   const [amount, setAmount] = useState(String(item.amount));
   const [pending, start] = useTransition();

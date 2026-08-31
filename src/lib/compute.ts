@@ -6,6 +6,7 @@ export type Txn = {
   amount: number;
   category: string;
   date: Date;
+  note?: string | null;
 };
 
 export function totals(txns: Txn[]): { spent: number; earned: number; net: number } {
@@ -31,7 +32,6 @@ export function byCategory(txns: Txn[], type: "expense" | "income" = "expense"):
     .sort((a, b) => b.amount - a.amount);
 }
 
-// Per-day expense (and income) totals keyed by "YYYY-MM-DD".
 export function byDay(txns: Txn[]): Record<string, { spent: number; earned: number }> {
   const out: Record<string, { spent: number; earned: number }> = {};
   for (const t of txns) {
@@ -43,7 +43,6 @@ export function byDay(txns: Txn[]): Record<string, { spent: number; earned: numb
   return out;
 }
 
-// Per-month totals keyed by "YYYY-MM".
 export function byMonth(txns: Txn[]): Record<string, { spent: number; earned: number }> {
   const out: Record<string, { spent: number; earned: number }> = {};
   for (const t of txns) {
@@ -53,4 +52,53 @@ export function byMonth(txns: Txn[]): Record<string, { spent: number; earned: nu
     else out[key].spent += t.amount;
   }
   return out;
+}
+
+// Running total of a numeric series.
+export function cumulative(nums: number[]): number[] {
+  const out: number[] = [];
+  let run = 0;
+  for (const n of nums) {
+    run += n;
+    out.push(run);
+  }
+  return out;
+}
+
+// Expense totals per weekday (0=Sun .. 6=Sat).
+export function byWeekday(txns: Txn[]): number[] {
+  const out = [0, 0, 0, 0, 0, 0, 0];
+  for (const t of txns) {
+    if (t.type === "income") continue;
+    out[t.date.getUTCDay()] += t.amount;
+  }
+  return out;
+}
+
+// Largest single expenses.
+export function biggestExpenses(txns: Txn[], n = 6): Txn[] {
+  return txns
+    .filter((t) => t.type !== "income")
+    .slice()
+    .sort((a, b) => b.amount - a.amount)
+    .slice(0, n);
+}
+
+// For each month key, the amount spent in each of the given categories (stacked charts).
+export function stackByMonth(
+  txns: Txn[],
+  monthKeys: string[],
+  categories: string[],
+): { month: string; values: number[] }[] {
+  const idx = new Map(categories.map((c, i) => [c.toLowerCase(), i]));
+  const base: Record<string, number[]> = {};
+  for (const k of monthKeys) base[k] = categories.map(() => 0);
+  for (const t of txns) {
+    if (t.type === "income") continue;
+    const mk = monthKey(t.date);
+    if (!base[mk]) continue;
+    const i = idx.get(t.category.toLowerCase());
+    if (i !== undefined) base[mk][i] += t.amount; // categories outside the list are ignored
+  }
+  return monthKeys.map((month) => ({ month, values: base[month] }));
 }

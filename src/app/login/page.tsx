@@ -33,7 +33,7 @@ export default function LoginPage({
             name="email"
             required
             autoComplete="email"
-            className="mt-1 w-full rounded-xs border border-rule bg-white px-3 py-2.5 text-[15px] focus:border-ink focus:outline-none"
+            className="mt-1 w-full rounded-xs border border-rule bg-card px-3 py-2.5 text-[15px] focus:border-ink focus:outline-none"
             placeholder="you@example.com"
           />
         </label>
@@ -45,7 +45,7 @@ export default function LoginPage({
             name="password"
             required
             autoComplete="current-password"
-            className="mt-1 w-full rounded-xs border border-rule bg-white px-3 py-2.5 text-[15px] focus:border-ink focus:outline-none"
+            className="mt-1 w-full rounded-xs border border-rule bg-card px-3 py-2.5 text-[15px] focus:border-ink focus:outline-none"
             placeholder="••••••••"
           />
         </label>

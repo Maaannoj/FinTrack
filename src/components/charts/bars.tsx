@@ -1,11 +1,12 @@
-import { money } from "@/lib/money";
-
-// Horizontal category bars with labels + amounts.
+// Horizontal labelled bars. Currency formatting is passed in so this works
+// with any user currency (server or client).
 export function Bars({
   items,
+  format,
   emptyLabel = "Nothing to show yet.",
 }: {
   items: { label: string; value: number; color: string }[];
+  format: (n: number) => string;
   emptyLabel?: string;
 }) {
   if (items.length === 0) {
@@ -21,13 +22,10 @@ export function Bars({
               <span className="h-2.5 w-2.5 flex-none rounded-[2px]" style={{ background: it.color }} />
               {it.label}
             </span>
-            <span className="text-[13.5px] font-semibold tnum">{money(it.value)}</span>
+            <span className="text-[13.5px] font-semibold tnum">{format(it.value)}</span>
           </div>
           <div className="mt-1.5 h-2 w-full overflow-hidden rounded-[2px] bg-rule-soft">
-            <div
-              className="h-full rounded-[2px]"
-              style={{ width: `${(it.value / max) * 100}%`, background: it.color }}
-            />
+            <div className="h-full rounded-[2px]" style={{ width: `${(it.value / max) * 100}%`, background: it.color }} />
           </div>
         </div>
       ))}

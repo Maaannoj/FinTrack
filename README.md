@@ -1,26 +1,26 @@
 # FinTrack
 
-A calm, private personal **expense tracker** — a real website you sign into. Record what you
+A calm, private personal **expense tracker** - a real website you sign into. Record what you
 spend and earn, see every day laid out on a calendar, plan a monthly budget, and get honest stats
 on where the money goes. Built with Next.js + Prisma + Postgres, ready to deploy on Vercel.
 
 > **What it is / isn’t.** FinTrack is a personal tracking tool: *you* enter your own figures. It
 > never connects to a bank, never sees banking credentials, and gives only general educational
-> content — not personalised financial advice.
+> content - not personalised financial advice.
 
 ---
 
 ## Features
 
-- **Accounts** — email + password sign-up, passwords hashed with bcrypt, session cookies. Your
+- **Accounts** - email + password sign-up, passwords hashed with bcrypt, session cookies. Your
   data is private to your account and synced across devices.
 - **Landing page** → **Login / Sign up** → the app.
-- **Dashboard** — month summary (spent · income · net · savings rate), daily-spending sparkline,
+- **Dashboard** - month summary (spent · income · net · savings rate), daily-spending sparkline,
   6-month bars, top categories, recent activity, a quick-add form, plus the **budget planner**
   (fixed / goals / flexible envelopes) and **net worth**.
-- **Transactions** — record income & expenses; search, filter, edit, delete.
-- **Calendar** — every day shaded by how much you spent; tap a day to see it and add to it.
-- **Stats** — category donut & bars, 12-month spent-vs-earned trend, month-over-month, daily
+- **Transactions** - record income & expenses; search, filter, edit, delete.
+- **Calendar** - every day shaded by how much you spent; tap a day to see it and add to it.
+- **Stats** - category donut & bars, 12-month spent-vs-earned trend, month-over-month, daily
   average, savings rate.
 - Currency: **₹ / INR**. New accounts start empty.
 
@@ -29,7 +29,7 @@ on where the money goes. Built with Next.js + Prisma + Postgres, ready to deploy
 ## Deploy it (about 10 minutes)
 
 You’ll need free accounts on **GitHub** and **Vercel**. (I can’t create these or click deploy for
-you — they’re tied to your logins — but every step is below.)
+you - they’re tied to your logins - but every step is below.)
 
 ### 1. Put the code on GitHub
 
@@ -52,7 +52,7 @@ git push -u origin main
 ### 2. Import into Vercel
 
 1. Go to **vercel.com → Add New… → Project** and import your `fintrack` repo.
-2. Vercel auto-detects Next.js. **Don’t deploy yet** — add the database and secret first (next
+2. Vercel auto-detects Next.js. **Don’t deploy yet** - add the database and secret first (next
    steps). If it deploys and fails, that’s fine; it’ll redeploy once the env vars are set.
 
 ### 3. Add a free Postgres database
@@ -60,7 +60,7 @@ git push -u origin main
 1. In your Vercel project, open the **Storage** tab → **Create Database** → **Postgres** (this is
    Neon under the hood). Accept the free plan.
 2. Connect it to the project. Vercel automatically adds the connection env vars.
-3. **Important — this app expects two names:** `DATABASE_URL` (pooled) and `DIRECT_URL` (direct).
+3. **Important - this app expects two names:** `DATABASE_URL` (pooled) and `DIRECT_URL` (direct).
    In **Settings → Environment Variables**, make sure both exist:
    - Set **`DATABASE_URL`** to the **pooled** connection string (the one containing `-pooler`).
    - Set **`DIRECT_URL`** to the **non-pooled** string (same URL **without** `-pooler`).
@@ -73,7 +73,7 @@ git push -u origin main
 
 Still in **Settings → Environment Variables**, add:
 
-- **`AUTH_SECRET`** — a long random string. Generate one, e.g.:
+- **`AUTH_SECRET`** - a long random string. Generate one, e.g.:
 
   ```bash
   openssl rand -hex 32
@@ -90,7 +90,7 @@ tracking.
 
 ---
 
-## Run it locally (optional — needs Node 18+)
+## Run it locally (optional - needs Node 18+)
 
 ```bash
 npm install
@@ -143,6 +143,6 @@ prisma/schema.prisma         User, Transaction, Envelope, NetWorthItem
 - **Security scope.** Real hashing + httpOnly cookies + per-user data scoping make this safe for
   personal use, but it’s a personal project, not a hardened financial institution. Don’t store
   real bank passwords or card numbers in it.
-- `budget-dashboard.html` is the original single-file prototype this grew out of — kept for
+- `budget-dashboard.html` is the original single-file prototype this grew out of - kept for
   reference. It isn’t part of the site and can be deleted.
 ```

@@ -4,10 +4,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const LINKS = [
-  { href: "/app", label: "Home", icon: HomeIcon },
-  { href: "/app/transactions", label: "Record", icon: ListIcon },
-  { href: "/app/calendar", label: "Calendar", icon: CalIcon },
-  { href: "/app/stats", label: "Stats", icon: ChartIcon },
+  { href: "/app", label: "Home", icon: HomeIcon, accent: false },
+  { href: "/app/transactions", label: "Record", icon: ListIcon, accent: true },
+  { href: "/app/calendar", label: "Calendar", icon: CalIcon, accent: false },
+  { href: "/app/stats", label: "Stats", icon: ChartIcon, accent: false },
 ];
 
 function isActive(pathname: string, href: string) {
@@ -21,15 +21,15 @@ export function TopNav() {
     <nav className="hidden items-center gap-1 md:flex">
       {LINKS.map((l) => {
         const active = isActive(pathname, l.href);
+        const cls = l.accent
+          ? active
+            ? "bg-red text-paper"
+            : "text-red hover:bg-red/10"
+          : active
+          ? "bg-ground text-paper"
+          : "text-ink-soft hover:text-ink hover:bg-card";
         return (
-          <Link
-            key={l.href}
-            href={l.href}
-            className={
-              "rounded-xs px-3.5 py-2 text-[14px] font-medium transition-colors " +
-              (active ? "bg-ground text-paper" : "text-ink-soft hover:text-ink hover:bg-card")
-            }
-          >
+          <Link key={l.href} href={l.href} className={"rounded-xs px-3.5 py-2 text-[14px] font-semibold transition-colors " + cls}>
             {l.label}
           </Link>
         );
@@ -46,15 +46,9 @@ export function BottomNav() {
         {LINKS.map((l) => {
           const active = isActive(pathname, l.href);
           const Icon = l.icon;
+          const color = l.accent ? (active ? "text-red" : "text-red/70") : active ? "text-green" : "text-ink-faint";
           return (
-            <Link
-              key={l.href}
-              href={l.href}
-              className={
-                "flex flex-1 flex-col items-center gap-1 py-2.5 text-[11px] font-medium " +
-                (active ? "text-green" : "text-ink-faint")
-              }
-            >
+            <Link key={l.href} href={l.href} className={"flex flex-1 flex-col items-center gap-1 py-2.5 text-[11px] font-medium " + color}>
               <Icon active={active} />
               {l.label}
             </Link>
@@ -75,9 +69,8 @@ function HomeIcon({ active }: { active?: boolean }) {
 }
 function ListIcon({ active }: { active?: boolean }) {
   return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={active ? 2.2 : 1.8} strokeLinecap="round" strokeLinejoin="round">
-      <path d="M8 6h13M8 12h13M8 18h13" />
-      <circle cx="3.5" cy="6" r="1" /><circle cx="3.5" cy="12" r="1" /><circle cx="3.5" cy="18" r="1" />
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={active ? 2.4 : 2} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M12 5v14M5 12h14" />
     </svg>
   );
 }

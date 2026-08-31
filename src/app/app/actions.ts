@@ -2,7 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
-import { requireUser } from "@/lib/session";
+import { requireUser, setSession } from "@/lib/session";
+import { isValidCurrency } from "@/lib/currencies";
 import type { ActionResult } from "@/lib/types";
 
 function str(v: FormDataEntryValue | null): string {
@@ -11,6 +12,18 @@ function str(v: FormDataEntryValue | null): string {
 function intAmount(v: FormDataEntryValue | null): number {
   const n = Math.round(Number(str(v)));
   return Number.isFinite(n) && n >= 0 ? n : 0;
+}
+
+/* ---------------- Currency ---------------- */
+
+export async function setCurrency(code: string): Promise<ActionResult> {
+  const session = await requireUser();
+  if (!isValidCurrency(code)) return { ok: false, error: "Unknown currency." };
+  await prisma.user.update({ where: { id: session.uid }, data: { currency: code } });
+  // re-issue the session cookie so formatting updates immediately
+  await setSession({ uid: session.uid, name: session.name, email: session.email, currency: code });
+  revalidatePath("/app");
+  return { ok: true };
 }
 
 /* ---------------- Envelopes (budget planner) ---------------- */

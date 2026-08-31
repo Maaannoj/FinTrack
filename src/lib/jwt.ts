@@ -1,6 +1,6 @@
 import { SignJWT, jwtVerify } from "jose";
 
-// Edge-safe session token helpers (jose only — no Node APIs, no next/headers).
+// Edge-safe session token helpers (jose only - no Node APIs, no next/headers).
 // Used by both middleware (edge) and server-side session helpers.
 
 export const SESSION_COOKIE = "ft_session";

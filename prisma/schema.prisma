@@ -4,7 +4,7 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  // Pooled connection injected by the Vercel–Supabase integration.
+  // Pooled connection injected by the Vercel-Supabase integration.
   // Tables are created once via prisma/supabase-setup.sql (not during build).
   url      = env("POSTGRES_PRISMA_URL")
 }

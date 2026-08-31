@@ -33,7 +33,7 @@ export default function SignupPage({
             name="name"
             required
             autoComplete="name"
-            className="mt-1 w-full rounded-xs border border-rule bg-white px-3 py-2.5 text-[15px] focus:border-ink focus:outline-none"
+            className="mt-1 w-full rounded-xs border border-rule bg-card px-3 py-2.5 text-[15px] focus:border-ink focus:outline-none"
             placeholder="Your name"
           />
         </label>
@@ -45,7 +45,7 @@ export default function SignupPage({
             name="email"
             required
             autoComplete="email"
-            className="mt-1 w-full rounded-xs border border-rule bg-white px-3 py-2.5 text-[15px] focus:border-ink focus:outline-none"
+            className="mt-1 w-full rounded-xs border border-rule bg-card px-3 py-2.5 text-[15px] focus:border-ink focus:outline-none"
             placeholder="you@example.com"
           />
         </label>
@@ -59,7 +59,7 @@ export default function SignupPage({
               required
               minLength={6}
               autoComplete="new-password"
-              className="mt-1 w-full rounded-xs border border-rule bg-white px-3 py-2.5 text-[15px] focus:border-ink focus:outline-none"
+              className="mt-1 w-full rounded-xs border border-rule bg-card px-3 py-2.5 text-[15px] focus:border-ink focus:outline-none"
               placeholder="6+ characters"
             />
           </label>
@@ -71,7 +71,7 @@ export default function SignupPage({
               required
               minLength={6}
               autoComplete="new-password"
-              className="mt-1 w-full rounded-xs border border-rule bg-white px-3 py-2.5 text-[15px] focus:border-ink focus:outline-none"
+              className="mt-1 w-full rounded-xs border border-rule bg-card px-3 py-2.5 text-[15px] focus:border-ink focus:outline-none"
               placeholder="Repeat it"
             />
           </label>

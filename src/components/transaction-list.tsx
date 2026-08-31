@@ -3,7 +3,7 @@
 import { useMemo, useState, useTransition } from "react";
 import { deleteTransaction, updateTransaction } from "@/app/app/transactions/actions";
 import { EXPENSE_CATEGORIES, INCOME_CATEGORIES, categoryColor } from "@/lib/categories";
-import { money } from "@/lib/money";
+import { useMoney } from "@/components/currency-context";
 import { dayLabel } from "@/lib/dates";
 import type { TxnView } from "@/lib/types";
 
@@ -43,7 +43,7 @@ export function TransactionList({ txns }: { txns: TxnView[] }) {
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="Search category or note…"
-          className="min-w-[200px] flex-1 rounded-xs border border-rule bg-white px-3 py-2 text-[14px] focus:border-ink focus:outline-none"
+          className="min-w-[200px] flex-1 rounded-xs border border-rule bg-card px-3 py-2 text-[14px] focus:border-ink focus:outline-none"
         />
         <div className="inline-flex rounded-xs border border-rule p-0.5 text-[13px]">
           {(["all", "expense", "income"] as Filter[]).map((f) => (
@@ -86,6 +86,7 @@ export function TransactionList({ txns }: { txns: TxnView[] }) {
 }
 
 function Row({ t }: { t: TxnView }) {
+  const { money } = useMoney();
   const [editing, setEditing] = useState(false);
   const [pending, start] = useTransition();
 
@@ -145,7 +146,7 @@ function EditForm({ t, onClose }: { t: TxnView; onClose: () => void }) {
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const cats = type === "expense" ? EXPENSE_CATEGORIES : INCOME_CATEGORIES;
-  const field = "rounded-xs border border-rule bg-white px-2.5 py-2 text-[14px] focus:border-ink focus:outline-none";
+  const field = "rounded-xs border border-rule bg-card px-2.5 py-2 text-[14px] focus:border-ink focus:outline-none";
 
   function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();

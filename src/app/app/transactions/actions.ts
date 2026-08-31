@@ -66,7 +66,7 @@ export async function updateTransaction(formData: FormData): Promise<ActionResul
   if (!id) return { ok: false, error: "Missing transaction." };
   if (amount <= 0) return { ok: false, error: "Enter an amount greater than zero." };
 
-  // scoped update — only touches rows owned by this user
+  // scoped update - only touches rows owned by this user
   await prisma.transaction.updateMany({
     where: { id, userId: session.uid },
     data: {
@@ -80,6 +80,26 @@ export async function updateTransaction(formData: FormData): Promise<ActionResul
 
   revalidateAll();
   return { ok: true };
+}
+
+export async function addTransactionsBulk(
+  items: { date: string; category: string; amount: number; type: string }[],
+): Promise<ActionResult & { count?: number }> {
+  const session = await requireUser();
+  const data = items
+    .filter((it) => it.amount > 0 && /^\d{4}-\d{2}-\d{2}$/.test(it.date))
+    .map((it) => ({
+      userId: session.uid,
+      type: it.type === "income" ? "income" : "expense",
+      amount: Math.round(Math.abs(it.amount)),
+      category: (it.category || "Other").slice(0, 60),
+      note: null,
+      date: parseDayToUTC(it.date),
+    }));
+  if (data.length === 0) return { ok: false, error: "No valid rows to import." };
+  await prisma.transaction.createMany({ data });
+  revalidateAll();
+  return { ok: true, count: data.length };
 }
 
 export async function deleteTransaction(formData: FormData): Promise<ActionResult> {

@@ -2,47 +2,101 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ---------- Theme tokens (channels: "R G B" for rgb(var() / alpha)) ---------- */
 :root {
-  --paper: #edefe8;
-  --card: #f7f8f3;
-  --ground: #16211f;
-  --ink: #16211f;
-  --ink-soft: #5c6862;
-  --ink-faint: #8b958e;
-  --rule: #cfd4ca;
-  --rule-soft: #dfe3da;
-  --blue: #2f5a78;
-  --green: #2e6b57;
-  --ochre: #b78e1f;
-  --red: #a63a2b;
+  --paper: 237 239 232;
+  --card: 247 248 243;
+  --ink: 22 33 31;
+  --ink-soft: 92 104 98;
+  --ink-faint: 139 149 142;
+  --rule: 207 212 202;
+  --rule-soft: 223 227 218;
+  --ground: 22 33 31;
+  --blue: 47 90 120;
+  --green: 46 107 87;
+  --ochre: 183 142 31;
+  --red: 166 58 43;
+  --violet: 74 59 107;
+  --teal: 44 122 107;
+  --accent: 46 107 87;
+  --accent-2: 47 90 120;
+  --glow-1: 46 107 87;
+  --glow-2: 47 90 120;
+  --glow-3: 183 142 31;
 }
 
-html,
-body {
-  padding: 0;
-  margin: 0;
+/* explicit dark choice */
+:root[data-theme="dark"] {
+  --paper: 14 20 19;
+  --card: 24 32 30;
+  --ink: 232 236 230;
+  --ink-soft: 165 176 169;
+  --ink-faint: 120 133 126;
+  --rule: 45 58 55;
+  --rule-soft: 33 44 41;
+  --ground: 233 237 230;
+  --blue: 122 168 200;
+  --green: 116 200 165;
+  --ochre: 214 178 92;
+  --red: 224 130 112;
+  --violet: 168 150 214;
+  --teal: 110 200 184;
+  --accent: 116 200 165;
+  --accent-2: 122 168 200;
+  --glow-1: 46 107 87;
+  --glow-2: 47 90 120;
+  --glow-3: 120 80 150;
 }
 
-body {
-  background: var(--paper);
-  color: var(--ink);
-  font-family: var(--font-body), "Familjen Grotesk", "Segoe UI", system-ui, sans-serif;
-  font-size: 15px;
-  line-height: 1.5;
-  -webkit-font-smoothing: antialiased;
-  font-variant-numeric: tabular-nums;
+/* system dark, no explicit choice */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: 14 20 19;
+    --card: 24 32 30;
+    --ink: 232 236 230;
+    --ink-soft: 165 176 169;
+    --ink-faint: 120 133 126;
+    --rule: 45 58 55;
+    --rule-soft: 33 44 41;
+    --ground: 233 237 230;
+    --blue: 122 168 200;
+    --green: 116 200 165;
+    --ochre: 214 178 92;
+    --red: 224 130 112;
+    --violet: 168 150 214;
+    --teal: 110 200 184;
+    --accent: 116 200 165;
+    --accent-2: 122 168 200;
+    --glow-1: 46 107 87;
+    --glow-2: 47 90 120;
+    --glow-3: 120 80 150;
+  }
 }
 
 * {
   box-sizing: border-box;
 }
+html,
+body {
+  padding: 0;
+  margin: 0;
+}
+body {
+  background: rgb(var(--paper));
+  color: rgb(var(--ink));
+  font-family: var(--font-body), "Familjen Grotesk", "Segoe UI", system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
 
 :focus-visible {
-  outline: 2px solid var(--blue);
+  outline: 2px solid rgb(var(--accent-2));
   outline-offset: 2px;
 }
 
-/* Numeric inputs: drop the spinner, keep them tidy */
 input[type="number"] {
   -moz-appearance: textfield;
 }
@@ -61,9 +115,79 @@ input[type="number"]::-webkit-inner-spin-button {
   }
 }
 
+/* ---------- animations ---------- */
+@keyframes ft-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes ft-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes ft-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes ft-drift-1 {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(6%, -4%) scale(1.12);
+  }
+}
+@keyframes ft-drift-2 {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1.05);
+  }
+  50% {
+    transform: translate(-5%, 5%) scale(0.95);
+  }
+}
+@keyframes ft-drift-3 {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(4%, 6%) scale(1.1);
+  }
+}
+
+.ft-rise {
+  animation: ft-rise 0.7s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+.ft-fade {
+  animation: ft-fade 0.8s ease both;
+}
+.ft-pop {
+  animation: ft-pop 0.5s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  * {
-    transition: none !important;
-    animation: none !important;
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
   }
 }

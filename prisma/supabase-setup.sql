@@ -1,4 +1,4 @@
--- FinTrack — run this ONCE in Supabase → SQL Editor to create the tables.
+-- FinTrack - run this ONCE in Supabase (SQL Editor) to create the tables.
 -- Safe to re-run: it only creates tables/indexes that don't already exist.
 
 CREATE TABLE IF NOT EXISTS "User" (

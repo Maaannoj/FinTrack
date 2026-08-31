@@ -1,4 +1,4 @@
-// Compact KPI tile for the dashboard summary row.
+// Big, minimalist KPI tile for the dashboard.
 export function StatCard({
   label,
   value,
@@ -21,10 +21,12 @@ export function StatCard({
       ? "text-blue"
       : "text-ink";
   return (
-    <div className="rounded-xs border border-rule bg-card p-4">
-      <div className="text-[12.5px] text-ink-soft">{label}</div>
-      <div className={"display mt-1 text-[26px] font-bold leading-none tnum " + toneClass}>{value}</div>
-      {hint && <div className="mt-1.5 text-[12px] text-ink-faint">{hint}</div>}
+    <div className="rounded-xl border border-rule bg-card/70 p-5 backdrop-blur-sm transition-colors">
+      <div className="text-[12px] font-medium uppercase tracking-[0.06em] text-ink-faint">{label}</div>
+      <div className={"display mt-2 text-[clamp(28px,4vw,38px)] font-extrabold leading-none tracking-tight tnum " + toneClass}>
+        {value}
+      </div>
+      {hint && <div className="mt-2 text-[12.5px] text-ink-soft">{hint}</div>}
     </div>
   );
 }

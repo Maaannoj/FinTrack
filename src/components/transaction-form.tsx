@@ -3,6 +3,7 @@
 import { useRef, useState, useTransition } from "react";
 import { addTransaction } from "@/app/app/transactions/actions";
 import { EXPENSE_CATEGORIES, INCOME_CATEGORIES } from "@/lib/categories";
+import { useCurrency } from "@/components/currency-context";
 
 export function TransactionForm({ defaultDate }: { defaultDate: string }) {
   const [type, setType] = useState<"expense" | "income">("expense");
@@ -11,6 +12,7 @@ export function TransactionForm({ defaultDate }: { defaultDate: string }) {
   const [done, setDone] = useState(false);
   const [pending, start] = useTransition();
   const formRef = useRef<HTMLFormElement>(null);
+  const currency = useCurrency();
 
   const cats = type === "expense" ? EXPENSE_CATEGORIES : INCOME_CATEGORIES;
 
@@ -39,7 +41,7 @@ export function TransactionForm({ defaultDate }: { defaultDate: string }) {
   }
 
   const fieldCls =
-    "w-full rounded-xs border border-rule bg-white px-3 py-2.5 text-[15px] focus:border-ink focus:outline-none";
+    "w-full rounded-xs border border-rule bg-card px-3 py-2.5 text-[15px] focus:border-ink focus:outline-none";
   const labelCls = "text-[12.5px] text-ink-soft";
 
   return (
@@ -71,7 +73,7 @@ export function TransactionForm({ defaultDate }: { defaultDate: string }) {
 
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block">
-          <span className={labelCls}>Amount (₹)</span>
+          <span className={labelCls}>Amount ({currency})</span>
           <input
             type="number"
             name="amount"
