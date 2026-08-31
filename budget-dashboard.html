@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monthly Plan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Familjen+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#EDEFE8;
+    --card:#F7F8F3;
+    --ground:#16211F;
+    --ground-2:#22322E;
+    --ink:#16211F;
+    --ink-soft:#5C6862;
+    --ink-faint:#8B958E;
+    --rule:#CFD4CA;
+    --rule-soft:#DFE3DA;
+    --blue:#2F5A78;
+    --green:#2E6B57;
+    --ochre:#B78E1F;
+    --red:#A63A2B;
+    --radius:3px;
+  }
+
+  *{box-sizing:border-box;}
+
+  html,body{margin:0;padding:0;}
+
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Familjen Grotesk','Segoe UI',system-ui,-apple-system,sans-serif;
+    font-size:15px;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    font-variant-numeric:tabular-nums;
+  }
+
+  .wrap{
+    max-width:1140px;
+    margin:0 auto;
+    padding:32px 24px 80px;
+  }
+
+  /* ---------- masthead ---------- */
+  .masthead{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:20px;
+    flex-wrap:wrap;
+    padding-bottom:14px;
+    border-bottom:1.5px solid var(--ink);
+    margin-bottom:28px;
+  }
+  .masthead h1{
+    font-family:'Bricolage Grotesque','Familjen Grotesk',sans-serif;
+    font-weight:800;
+    font-size:26px;
+    letter-spacing:-0.025em;
+    margin:0;
+  }
+  .masthead .month{
+    color:var(--ink-soft);
+    font-size:14px;
+  }
+
+  /* ---------- income line ---------- */
+  .income-line{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    flex-wrap:wrap;
+    margin-bottom:24px;
+    font-size:15px;
+    color:var(--ink-soft);
+  }
+  .income-line label{color:var(--ink-soft);}
+
+  /* ---------- inputs ---------- */
+  .amt{
+    font-family:inherit;
+    font-size:inherit;
+    font-variant-numeric:tabular-nums;
+    font-weight:600;
+    color:var(--ink);
+    background:transparent;
+    border:none;
+    border-bottom:1.5px solid var(--rule);
+    padding:2px 4px;
+    width:96px;
+    text-align:right;
+    border-radius:0;
+    appearance:textfield;
+    -moz-appearance:textfield;
+  }
+  .amt::-webkit-outer-spin-button,
+  .amt::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+  .amt:hover{border-bottom-color:var(--ink-faint);}
+  .amt:focus{outline:none;border-bottom-color:var(--ink);background:#fff;}
+  .amt.big{width:132px;font-size:19px;font-weight:700;}
+
+  .txt{
+    font-family:inherit;
+    font-size:inherit;
+    color:var(--ink);
+    background:transparent;
+    border:none;
+    border-bottom:1.5px solid transparent;
+    padding:2px 2px;
+    width:100%;
+    border-radius:0;
+  }
+  .txt:hover{border-bottom-color:var(--rule);}
+  .txt:focus{outline:none;border-bottom-color:var(--ink);background:#fff;}
+
+  :focus-visible{outline:2px solid var(--blue);outline-offset:2px;}
+
+  /* ---------- hero ---------- */
+  .hero{
+    background:var(--ground);
+    color:#EDEFE8;
+    padding:30px 32px 26px;
+    border-radius:var(--radius);
+    margin-bottom:30px;
+  }
+  .hero-top{
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-between;
+    gap:28px;
+    flex-wrap:wrap;
+  }
+  .hero-figure{
+    font-family:'Bricolage Grotesque','Familjen Grotesk',sans-serif;
+    font-weight:800;
+    font-size:clamp(44px,8vw,72px);
+    line-height:0.95;
+    letter-spacing:-0.04em;
+    margin:0 0 8px;
+    transition:color .25s ease;
+  }
+  .hero-figure.is-over{color:#E8907E;}
+  .hero-figure.is-zero{color:#9ED4B8;}
+  .hero-caption{
+    font-size:15px;
+    color:#A9B5AE;
+    max-width:44ch;
+    margin:0;
+  }
+  .hero-caption strong{color:#EDEFE8;font-weight:600;}
+  .hero-side{
+    display:flex;
+    gap:32px;
+    flex-wrap:wrap;
+  }
+  .stat{min-width:88px;}
+  .stat .v{
+    font-family:'Bricolage Grotesque','Familjen Grotesk',sans-serif;
+    font-size:24px;
+    font-weight:600;
+    letter-spacing:-0.02em;
+    display:block;
+    line-height:1.1;
+  }
+  .stat .k{
+    font-size:12.5px;
+    color:#8E9C94;
+    display:block;
+    margin-top:3px;
+  }
+
+  /* stacked allocation rule */
+  .split{
+    display:flex;
+    height:9px;
+    margin-top:26px;
+    border-radius:1px;
+    overflow:hidden;
+    background:#2C3C37;
+  }
+  .split i{display:block;height:100%;transition:width .5s cubic-bezier(.2,.7,.3,1);}
+  .split-key{
+    display:flex;
+    gap:20px;
+    flex-wrap:wrap;
+    margin-top:11px;
+    font-size:12.5px;
+    color:#8E9C94;
+  }
+  .split-key span{display:flex;align-items:center;gap:6px;}
+  .split-key b{
+    width:8px;height:8px;border-radius:1px;display:inline-block;
+  }
+
+  /* ---------- columns ---------- */
+  .cols{
+    display:grid;
+    grid-template-columns:1fr 320px;
+    gap:34px;
+    align-items:start;
+  }
+
+  /* ---------- group ---------- */
+  .group{margin-bottom:32px;}
+  .group-head{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:12px;
+    padding-bottom:7px;
+    border-bottom:1px solid var(--ink);
+    margin-bottom:4px;
+  }
+  .group-head h2{
+    font-family:'Bricolage Grotesque','Familjen Grotesk',sans-serif;
+    font-size:16px;
+    font-weight:700;
+    letter-spacing:-0.01em;
+    margin:0;
+    display:flex;
+    align-items:center;
+    gap:9px;
+  }
+  .dot{width:9px;height:9px;border-radius:2px;flex:none;}
+  .group-total{
+    font-weight:600;
+    font-size:15px;
+    white-space:nowrap;
+  }
+  .group-note{
+    font-size:13px;
+    color:var(--ink-soft);
+    margin:9px 0 14px;
+    max-width:62ch;
+  }
+
+  /* ---------- rows ---------- */
+  .row{
+    display:grid;
+    grid-template-columns:1fr auto;
+    gap:8px 14px;
+    align-items:center;
+    padding:9px 0;
+    border-bottom:1px solid var(--rule-soft);
+  }
+  .row-name{min-width:0;}
+  .row-fig{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    white-space:nowrap;
+  }
+  .row-fig .of{color:var(--ink-faint);font-size:13px;}
+  .kill{
+    background:none;border:none;cursor:pointer;
+    color:var(--ink-faint);
+    font-size:17px;line-height:1;
+    padding:2px 5px;border-radius:2px;
+    font-family:inherit;
+  }
+  .kill:hover{color:var(--red);background:#E3E5DD;}
+
+  /* envelope bar */
+  .env{
+    grid-column:1 / -1;
+    display:flex;
+    align-items:center;
+    gap:9px;
+    margin-top:2px;
+  }
+  .env-track{
+    position:relative;
+    flex:1;
+    height:7px;
+    background:#DEE2D8;
+    border-radius:1px;
+    overflow:visible;
+  }
+  .env-fill{
+    position:absolute;left:0;top:0;bottom:0;
+    background:var(--ochre);
+    border-radius:1px;
+    width:0;
+    transition:width .55s cubic-bezier(.2,.7,.3,1), background-color .25s ease;
+  }
+  .env-over{
+    position:absolute;top:-2px;bottom:-2px;left:100%;
+    background:var(--red);
+    width:0;
+    border-radius:0 1px 1px 0;
+    transition:width .55s cubic-bezier(.2,.7,.3,1);
+  }
+  .env-note{
+    font-size:12.5px;
+    color:var(--ink-soft);
+    white-space:nowrap;
+    min-width:96px;
+    text-align:right;
+  }
+  .env-note.over{color:var(--red);font-weight:600;}
+
+  .add{
+    background:none;
+    border:1px dashed var(--rule);
+    color:var(--ink-soft);
+    font-family:inherit;
+    font-size:13.5px;
+    padding:7px 13px;
+    margin-top:13px;
+    border-radius:2px;
+    cursor:pointer;
+  }
+  .add:hover{border-color:var(--ink-soft);color:var(--ink);background:#E6E9E0;}
+
+  /* ---------- rail ---------- */
+  .rail{
+    position:sticky;
+    top:24px;
+  }
+  .panel{
+    background:var(--card);
+    border:1px solid var(--rule);
+    border-radius:var(--radius);
+    padding:20px;
+    margin-bottom:18px;
+  }
+  .panel h3{
+    font-family:'Bricolage Grotesque','Familjen Grotesk',sans-serif;
+    font-size:14.5px;
+    font-weight:700;
+    margin:0 0 3px;
+  }
+  .panel .sub{
+    font-size:12.5px;
+    color:var(--ink-soft);
+    margin:0 0 15px;
+  }
+  .metric{
+    padding:11px 0;
+    border-top:1px solid var(--rule-soft);
+  }
+  .metric:first-of-type{border-top:none;padding-top:0;}
+  .metric-top{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:10px;
+  }
+  .metric-name{font-size:13.5px;color:var(--ink-soft);}
+  .metric-val{
+    font-family:'Bricolage Grotesque','Familjen Grotesk',sans-serif;
+    font-size:21px;font-weight:600;letter-spacing:-0.02em;
+  }
+  .metric-val.good{color:var(--green);}
+  .metric-val.warn{color:var(--red);}
+  .metric-say{font-size:12.5px;color:var(--ink-faint);margin-top:2px;}
+
+  .nw-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    padding:6px 0;
+    font-size:14px;
+    border-bottom:1px solid var(--rule-soft);
+  }
+  .nw-row:last-of-type{border-bottom:none;}
+  .nw-row .amt{width:104px;}
+  .nw-sum{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:10px;
+    margin-top:14px;
+    padding-top:13px;
+    border-top:1.5px solid var(--ink);
+  }
+  .nw-sum .k{font-size:13.5px;color:var(--ink-soft);}
+  .nw-sum .v{
+    font-family:'Bricolage Grotesque','Familjen Grotesk',sans-serif;
+    font-size:25px;font-weight:700;letter-spacing:-0.025em;
+  }
+  .nw-sub{font-size:12.5px;color:var(--ink-faint);margin-top:9px;}
+  .nw-head{
+    font-size:12.5px;
+    color:var(--ink-soft);
+    margin:15px 0 4px;
+    padding-bottom:4px;
+    border-bottom:1px solid var(--rule);
+  }
+  .nw-head:first-of-type{margin-top:0;}
+
+  /* ---------- learn ---------- */
+  .learn{
+    margin-top:44px;
+    border-top:1.5px solid var(--ink);
+    padding-top:26px;
+  }
+  .learn > h2{
+    font-family:'Bricolage Grotesque','Familjen Grotesk',sans-serif;
+    font-size:22px;
+    font-weight:800;
+    letter-spacing:-0.025em;
+    margin:0 0 4px;
+  }
+  .learn > p.lede{
+    color:var(--ink-soft);
+    max-width:66ch;
+    margin:0 0 22px;
+  }
+  .tabs{
+    display:flex;
+    gap:5px;
+    flex-wrap:wrap;
+    margin-bottom:22px;
+  }
+  .tab{
+    font-family:inherit;
+    font-size:13.5px;
+    padding:7px 14px;
+    background:transparent;
+    border:1px solid var(--rule);
+    color:var(--ink-soft);
+    border-radius:2px;
+    cursor:pointer;
+  }
+  .tab:hover{border-color:var(--ink-soft);color:var(--ink);}
+  .tab[aria-selected="true"]{
+    background:var(--ground);
+    border-color:var(--ground);
+    color:#EDEFE8;
+  }
+  .lesson{display:none;max-width:none;}
+  .lesson.on{display:block;}
+  .lesson h4{
+    font-family:'Bricolage Grotesque','Familjen Grotesk',sans-serif;
+    font-size:16px;font-weight:700;margin:0 0 8px;
+  }
+  .lesson p{margin:0 0 13px;max-width:70ch;color:#2B3733;}
+  .lesson ul{margin:0 0 13px;padding-left:19px;max-width:70ch;color:#2B3733;}
+  .lesson li{margin-bottom:6px;}
+  .lesson-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+    gap:20px;
+  }
+  .lesson-card{
+    background:var(--card);
+    border:1px solid var(--rule);
+    border-left:3px solid var(--blue);
+    border-radius:var(--radius);
+    padding:17px 19px;
+  }
+  .lesson-card.g{border-left-color:var(--green);}
+  .lesson-card.o{border-left-color:var(--ochre);}
+  .lesson-card.r{border-left-color:var(--red);}
+  .lesson-card h4{margin-bottom:6px;}
+  .lesson-card p:last-child{margin-bottom:0;}
+
+  .steps{list-style:none;padding:0;margin:0;counter-reset:s;}
+  .steps li{
+    counter-increment:s;
+    position:relative;
+    padding-left:44px;
+    margin-bottom:19px;
+    max-width:70ch;
+  }
+  .steps li::before{
+    content:counter(s);
+    position:absolute;left:0;top:1px;
+    width:28px;height:28px;
+    display:flex;align-items:center;justify-content:center;
+    background:var(--ground);color:#EDEFE8;
+    font-size:13px;font-weight:600;
+    border-radius:2px;
+  }
+  .steps h4{margin-bottom:4px;}
+  .steps p{margin-bottom:0;}
+
+  .disclaimer{
+    margin-top:34px;
+    padding-top:16px;
+    border-top:1px solid var(--rule);
+    font-size:12.5px;
+    color:var(--ink-faint);
+    max-width:74ch;
+  }
+
+  @media (max-width:900px){
+    .cols{grid-template-columns:1fr;}
+    .rail{position:static;}
+  }
+  @media (max-width:620px){
+    .wrap{padding:22px 16px 60px;}
+    .hero{padding:24px 20px 22px;}
+    .hero-side{gap:22px;}
+    .env-note{min-width:0;}
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none !important;animation:none !important;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="masthead">
+    <h1>Monthly plan</h1>
+    <span class="month">August 2026 · every figure below is editable</span>
+  </header>
+
+  <div class="income-line">
+    <label for="income">Take-home pay this month</label>
+    <input class="amt big" id="income" type="number" value="85000" min="0" step="500" aria-label="Monthly take-home pay in rupees">
+    <span style="font-size:13px;color:var(--ink-faint);">after tax and PF deductions — what actually lands in your account</span>
+  </div>
+
+  <section class="hero">
+    <div class="hero-top">
+      <div>
+        <p class="hero-figure" id="heroFig">₹0</p>
+        <p class="hero-caption" id="heroCap"></p>
+      </div>
+      <div class="hero-side">
+        <div class="stat"><span class="v" id="sSaved">0%</span><span class="k">Going to savings</span></div>
+        <div class="stat"><span class="v" id="sFixed">0%</span><span class="k">Locked in fixed costs</span></div>
+        <div class="stat"><span class="v" id="sLeft">₹0</span><span class="k">Flexible spend left</span></div>
+      </div>
+    </div>
+
+    <div class="split" id="split" role="img" aria-label="How this month's income is divided">
+      <i style="background:var(--blue)"  id="spFixed"></i>
+      <i style="background:var(--green)" id="spGoals"></i>
+      <i style="background:var(--ochre)" id="spFlex"></i>
+    </div>
+    <div class="split-key">
+      <span><b style="background:var(--blue)"></b>Fixed costs</span>
+      <span><b style="background:var(--green)"></b>Savings &amp; goals</span>
+      <span><b style="background:var(--ochre)"></b>Flexible spending</span>
+      <span><b style="background:#2C3C37"></b>Unassigned</span>
+    </div>
+  </section>
+
+  <div class="cols">
+    <main>
+
+      <section class="group">
+        <div class="group-head">
+          <h2><span class="dot" style="background:var(--blue)"></span>Fixed costs</h2>
+          <span class="group-total" id="totFixed">₹0</span>
+        </div>
+        <p class="group-note">Bills that arrive whether or not you think about them. You can't cut these this month, only over months — so plan around them first.</p>
+        <div id="listFixed"></div>
+        <button class="add" data-add="fixed">Add a fixed cost</button>
+      </section>
+
+      <section class="group">
+        <div class="group-head">
+          <h2><span class="dot" style="background:var(--green)"></span>Savings &amp; goals</h2>
+          <span class="group-total" id="totGoals">₹0</span>
+        </div>
+        <p class="group-note">Money you move out on payday, before you get a chance to spend it. Treating these like bills instead of leftovers is the single biggest change most people make.</p>
+        <div id="listGoals"></div>
+        <button class="add" data-add="goals">Add a goal</button>
+      </section>
+
+      <section class="group">
+        <div class="group-head">
+          <h2><span class="dot" style="background:var(--ochre)"></span>Flexible spending</h2>
+          <span class="group-total" id="totFlex">₹0</span>
+        </div>
+        <p class="group-note">One envelope per category. Fill in what you've spent so far and watch it drain — when the bar breaks past the end, you've gone over and something else has to give.</p>
+        <div id="listFlex"></div>
+        <button class="add" data-add="flex">Add a category</button>
+      </section>
+
+    </main>
+
+    <aside class="rail">
+
+      <div class="panel">
+        <h3>How you're doing</h3>
+        <p class="sub">Three numbers worth watching every month.</p>
+
+        <div class="metric">
+          <div class="metric-top">
+            <span class="metric-name">Savings rate</span>
+            <span class="metric-val" id="mSave">0%</span>
+          </div>
+          <div class="metric-say" id="mSaveSay"></div>
+        </div>
+
+        <div class="metric">
+          <div class="metric-top">
+            <span class="metric-name">Fixed cost load</span>
+            <span class="metric-val" id="mFix">0%</span>
+          </div>
+          <div class="metric-say" id="mFixSay"></div>
+        </div>
+
+        <div class="metric">
+          <div class="metric-top">
+            <span class="metric-name">Emergency fund</span>
+            <span class="metric-val" id="mEf">0.0×</span>
+          </div>
+          <div class="metric-say" id="mEfSay"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>Net worth</h3>
+        <p class="sub">Everything you own, minus everything you owe. Update it once a month.</p>
+
+        <div class="nw-head">What you own</div>
+        <div id="listAssets"></div>
+        <button class="add" data-add="asset" style="margin-top:9px;">Add an asset</button>
+
+        <div class="nw-head">What you owe</div>
+        <div id="listDebts"></div>
+        <button class="add" data-add="debt" style="margin-top:9px;">Add a debt</button>
+
+        <div class="nw-sum">
+          <span class="k">Net worth</span>
+          <span class="v" id="nwVal">₹0</span>
+        </div>
+        <p class="nw-sub" id="nwSub"></p>
+      </div>
+
+    </aside>
+  </div>
+
+  <section class="learn">
+    <h2>How budgeting actually works</h2>
+    <p class="lede">Six things that cover almost everything. Read one a week rather than all at once — they build on each other.</p>
+
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" aria-selected="true"  data-t="t1">Give every rupee a job</button>
+      <button class="tab" role="tab" aria-selected="false" data-t="t2">The three buckets</button>
+      <button class="tab" role="tab" aria-selected="false" data-t="t3">Savings rate</button>
+      <button class="tab" role="tab" aria-selected="false" data-t="t4">What to fund first</button>
+      <button class="tab" role="tab" aria-selected="false" data-t="t5">Net worth vs. income</button>
+      <button class="tab" role="tab" aria-selected="false" data-t="t6">When it goes wrong</button>
+    </div>
+
+    <div class="lesson on" id="t1" role="tabpanel">
+      <h4>Zero-based budgeting</h4>
+      <p>A budget isn't a record of what you spent. It's a decision, made in advance, about where your money goes. The method: take your take-home pay, assign every rupee to a category, and keep assigning until nothing is left unassigned.</p>
+      <p>That's what the big number at the top of this page tracks. When it reads zero, every rupee has a job. Zero is the target — not because you've spent everything, but because savings and investments are jobs too.</p>
+      <p>Why it works: unassigned money doesn't stay unassigned. It quietly becomes food delivery and impulse purchases. Naming its destination in advance is most of the battle.</p>
+      <p>If the number is negative, you've promised more than you earn. Something in the list has to shrink before the month does it for you.</p>
+    </div>
+
+    <div class="lesson" id="t2" role="tabpanel">
+      <h4>Fixed, goals, flexible</h4>
+      <p>Every expense you have falls into one of three groups, and they behave completely differently.</p>
+      <div class="lesson-grid">
+        <div class="lesson-card">
+          <h4>Fixed costs</h4>
+          <p>Rent, EMIs, insurance, subscriptions. Same amount, same date, no decision involved. You can only change these with a big move — switching flats, closing a loan. Plan around them, don't fight them monthly.</p>
+        </div>
+        <div class="lesson-card g">
+          <h4>Savings and goals</h4>
+          <p>Emergency fund, SIPs, PPF, a specific thing you're saving for. Automate these to move on payday. If they depend on what's left at month end, they won't happen.</p>
+        </div>
+        <div class="lesson-card o">
+          <h4>Flexible spending</h4>
+          <p>Groceries, eating out, transport, shopping, fun. This is the only group you control day to day — which makes it the only place a budget can actually bite.</p>
+        </div>
+      </div>
+      <p>You'll see the 50/30/20 rule quoted a lot: half to needs, 30% to wants, 20% to savings. It's a reasonable starting reference, not a law. In cities with high rent, needs often run past 50%, and the honest response is to push savings up as income grows rather than pretend the rent is smaller.</p>
+    </div>
+
+    <div class="lesson" id="t3" role="tabpanel">
+      <h4>The one number that predicts everything</h4>
+      <p>Savings rate is the share of your take-home pay that you don't spend. It matters more than your salary, more than your returns, and more than any individual spending decision.</p>
+      <p>Two reasons. It's the only number you fully control — you can't choose your market returns, but you can choose your rate. And it works from both ends at once: saving more builds the pile faster <em>and</em> lowers the annual cost of the life you're funding.</p>
+      <ul>
+        <li><strong>Under 10%</strong> — you're roughly running in place. Fine while you're starting out, risky as a steady state.</li>
+        <li><strong>10–20%</strong> — a real habit is forming. Most people who get here stay here.</li>
+        <li><strong>20–35%</strong> — this is where compounding starts doing visible work over a decade.</li>
+        <li><strong>Above 35%</strong> — you're buying years of future freedom. Worth checking it isn't coming at the cost of health, family, or a life you'd want to look back on.</li>
+      </ul>
+      <p>The trap to watch for: lifestyle creep. Salary goes up 20%, spending goes up 20%, savings rate doesn't move. The fix is to decide where a raise goes <em>before</em> it arrives.</p>
+    </div>
+
+    <div class="lesson" id="t4" role="tabpanel">
+      <h4>The order to fund things in</h4>
+      <p>Most money mistakes are ordering mistakes, not judgement ones — investing while carrying a credit card balance, for instance. Roughly this sequence:</p>
+      <ol class="steps">
+        <li>
+          <h4>A small buffer</h4>
+          <p>Around one month of expenses in a plain savings account. Enough that a broken phone doesn't become a loan.</p>
+        </li>
+        <li>
+          <h4>Any employer match you're leaving on the table</h4>
+          <p>If your employer matches retirement contributions, that's an instant return no investment will beat. Take all of it.</p>
+        </li>
+        <li>
+          <h4>Expensive debt</h4>
+          <p>Credit cards, personal loans, anything in double-digit interest. Paying off a 36% card is a guaranteed 36% return — better than any market. Clear these before investing.</p>
+        </li>
+        <li>
+          <h4>A full emergency fund</h4>
+          <p>Three to six months of expenses, liquid and boring. Six or more if your income is variable or you're the only earner. This is insurance, not an investment — it's not supposed to grow much.</p>
+        </li>
+        <li>
+          <h4>Long-term investing</h4>
+          <p>Now the pile has a job. Regular, automatic, diversified, and left alone. The mechanism matters less than the consistency.</p>
+        </li>
+        <li>
+          <h4>Cheap debt and everything else</h4>
+          <p>Home loans and education loans at low rates aren't urgent. Prepaying them is a preference, not a requirement.</p>
+        </li>
+      </ol>
+    </div>
+
+    <div class="lesson" id="t5" role="tabpanel">
+      <h4>Income is a rate. Net worth is a level.</h4>
+      <p>Your salary describes how fast money flows in. Your net worth describes how much has actually stayed. They're related, but not as tightly as people assume — a high earner with nothing saved and a modest earner with a decade of steady saving can end up in the same place, or reversed.</p>
+      <p>Net worth is simply everything you own minus everything you owe. Bank balance, investments, PPF and EPF, gold, property — minus loan balances and card dues. That's the whole calculation.</p>
+      <p>Three habits that make it useful:</p>
+      <ul>
+        <li><strong>Measure once a month, on the same date.</strong> Checking it daily just shows you market noise and makes you anxious.</li>
+        <li><strong>Watch the direction, not the level.</strong> A rising line during a falling market means your saving is outrunning the drop. That's the signal.</li>
+        <li><strong>Count debt honestly.</strong> A car worth ₹6L with ₹4L still owed adds ₹2L, not ₹6L. Fudging this is how people surprise themselves.</li>
+      </ul>
+      <p>Expect the first year to feel slow and unrewarding. Contributions dominate early; returns dominate late. That crossover is the whole reason to start before it feels worth it.</p>
+    </div>
+
+    <div class="lesson" id="t6" role="tabpanel">
+      <h4>Recovering from a bad month</h4>
+      <p>Every budget breaks. The people who keep budgeting aren't the ones who never overspend — they're the ones who don't quit after the first blown month.</p>
+      <div class="lesson-grid">
+        <div class="lesson-card r">
+          <h4>An envelope went over</h4>
+          <p>Move the difference from another flexible envelope, right now, rather than pretending it didn't happen. The month still has to balance somewhere.</p>
+        </div>
+        <div class="lesson-card r">
+          <h4>It keeps going over</h4>
+          <p>Three months over on the same category means the budget is wrong, not you. Raise it, and take the difference from somewhere you genuinely care about less.</p>
+        </div>
+        <div class="lesson-card o">
+          <h4>A large irregular expense</h4>
+          <p>Insurance, travel, festivals, repairs. These aren't emergencies — they're predictable. Divide the annual cost by twelve and set that aside monthly so it stops ambushing you.</p>
+        </div>
+        <div class="lesson-card g">
+          <h4>You stopped tracking</h4>
+          <p>Skip the guilt and the catch-up. Start from today's balances and this month's numbers. A budget you restart is worth far more than one you perfect.</p>
+        </div>
+      </div>
+      <p>One rule that prevents most of this: check in for ten minutes once a week rather than agonising for an hour at month end. Small corrections are easy; large ones feel like failure.</p>
+    </div>
+
+    <p class="disclaimer">This is a tracking and learning tool with general educational content — it isn't personalised financial advice, and I'm not a licensed advisor. The figures currently shown are sample data so you can see how it behaves; replace them with your own. For decisions specific to your situation, taxes, or goals, talk to a qualified financial planner.</p>
+  </section>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var data = {
+    income: 85000,
+    fixed: [
+      {n:"Rent",                 a:22000},
+      {n:"Electricity & water",  a:3000},
+      {n:"Phone & internet",     a:1200},
+      {n:"Insurance premiums",   a:2500},
+      {n:"Loan EMI",             a:8000}
+    ],
+    goals: [
+      {n:"Emergency fund",       a:10000},
+      {n:"Index fund SIP",       a:12000},
+      {n:"PPF",                  a:4000}
+    ],
+    flex: [
+      {n:"Groceries",   a:9000, s:7400},
+      {n:"Eating out",  a:4000, s:5200},
+      {n:"Transport",   a:3000, s:2100},
+      {n:"Shopping",    a:3000, s:1800},
+      {n:"Fun & misc",  a:2500, s:2900}
+    ],
+    assets: [
+      {n:"Savings account",   a:120000},
+      {n:"Mutual funds",      a:240000},
+      {n:"PPF balance",       a:85000},
+      {n:"Gold",              a:60000}
+    ],
+    debts: [
+      {n:"Personal loan",     a:180000}
+    ]
+  };
+
+  var firstPaint = true;
+
+  function money(v){
+    var n = Math.round(Math.abs(v));
+    return "₹" + n.toLocaleString("en-IN");
+  }
+  function signed(v){
+    return (v < 0 ? "−" : "") + money(v);
+  }
+  function sum(list){
+    var t = 0;
+    for (var i=0;i<list.length;i++) t += (Number(list[i].a) || 0);
+    return t;
+  }
+  function sumSpent(list){
+    var t = 0;
+    for (var i=0;i<list.length;i++) t += (Number(list[i].s) || 0);
+    return t;
+  }
+  function el(tag, cls){
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    return e;
+  }
+
+  /* ---------- row builders ---------- */
+
+  function simpleRow(item, list, idx, wide){
+    var row = el("div","row");
+
+    var nameWrap = el("div","row-name");
+    var name = el("input","txt");
+    name.type = "text";
+    name.value = item.n;
+    name.setAttribute("aria-label","Category name");
+    name.addEventListener("input", function(){ item.n = name.value; });
+    nameWrap.appendChild(name);
+
+    var fig = el("div","row-fig");
+    var amt = el("input","amt");
+    amt.type = "number"; amt.min = "0"; amt.step = "100";
+    amt.value = item.a;
+    if (wide) amt.style.width = "104px";
+    amt.setAttribute("aria-label", item.n + " amount in rupees");
+    amt.addEventListener("input", function(){
+      item.a = Number(amt.value) || 0;
+      recalc();
+    });
+
+    var kill = el("button","kill");
+    kill.type = "button";
+    kill.innerHTML = "&times;";
+    kill.title = "Remove";
+    kill.setAttribute("aria-label","Remove " + item.n);
+    kill.addEventListener("click", function(){
+      list.splice(idx,1);
+      render();
+    });
+
+    fig.appendChild(amt);
+    fig.appendChild(kill);
+    row.appendChild(nameWrap);
+    row.appendChild(fig);
+    return row;
+  }
+
+  function envRow(item, idx){
+    var row = el("div","row");
+
+    var nameWrap = el("div","row-name");
+    var name = el("input","txt");
+    name.type = "text";
+    name.value = item.n;
+    name.setAttribute("aria-label","Category name");
+    name.addEventListener("input", function(){ item.n = name.value; });
+    nameWrap.appendChild(name);
+
+    var fig = el("div","row-fig");
+
+    var spent = el("input","amt");
+    spent.type = "number"; spent.min = "0"; spent.step = "50";
+    spent.value = item.s;
+    spent.style.width = "82px";
+    spent.setAttribute("aria-label","Spent so far on " + item.n);
+
+    var of = el("span","of");
+    of.textContent = "spent of";
+
+    var amt = el("input","amt");
+    amt.type = "number"; amt.min = "0"; amt.step = "100";
+    amt.value = item.a;
+    amt.style.width = "82px";
+    amt.setAttribute("aria-label","Budget for " + item.n);
+
+    var kill = el("button","kill");
+    kill.type = "button";
+    kill.innerHTML = "&times;";
+    kill.title = "Remove";
+    kill.setAttribute("aria-label","Remove " + item.n);
+    kill.addEventListener("click", function(){
+      data.flex.splice(idx,1);
+      render();
+    });
+
+    fig.appendChild(spent);
+    fig.appendChild(of);
+    fig.appendChild(amt);
+    fig.appendChild(kill);
+
+    var env   = el("div","env");
+    var track = el("div","env-track");
+    var fill  = el("div","env-fill");
+    var over  = el("div","env-over");
+    track.appendChild(fill);
+    track.appendChild(over);
+    var note = el("div","env-note");
+    env.appendChild(track);
+    env.appendChild(note);
+
+    function paint(){
+      var b = Number(item.a) || 0;
+      var s = Number(item.s) || 0;
+      var left = b - s;
+      if (b <= 0){
+        fill.style.width = "0%";
+        over.style.width = s > 0 ? "40%" : "0%";
+        note.textContent = s > 0 ? signed(s) + " unbudgeted" : "no budget set";
+        note.className = "env-note" + (s > 0 ? " over" : "");
+        return;
+      }
+      var pct = Math.min(s / b, 1) * 100;
+      fill.style.width = pct.toFixed(1) + "%";
+      if (left < 0){
+        var opct = Math.min(Math.abs(left) / b, 0.5) * 100;
+        over.style.width = opct.toFixed(1) + "%";
+        fill.style.background = "var(--red)";
+        note.textContent = signed(left) + " over";
+        note.className = "env-note over";
+      } else {
+        over.style.width = "0%";
+        fill.style.background = "var(--ochre)";
+        note.textContent = money(left) + " left";
+        note.className = "env-note";
+      }
+    }
+
+    spent.addEventListener("input", function(){
+      item.s = Number(spent.value) || 0;
+      paint(); recalc();
+    });
+    amt.addEventListener("input", function(){
+      item.a = Number(amt.value) || 0;
+      paint(); recalc();
+    });
+
+    row.appendChild(nameWrap);
+    row.appendChild(fig);
+    row.appendChild(env);
+
+    if (firstPaint){
+      setTimeout(paint, 60 + idx * 70);
+    } else {
+      paint();
+    }
+    return row;
+  }
+
+  function nwRow(item, list, idx){
+    var row = el("div","nw-row");
+
+    var name = el("input","txt");
+    name.type = "text";
+    name.value = item.n;
+    name.style.flex = "1";
+    name.style.fontSize = "14px";
+    name.setAttribute("aria-label","Item name");
+    name.addEventListener("input", function(){ item.n = name.value; });
+
+    var amt = el("input","amt");
+    amt.type = "number"; amt.min = "0"; amt.step = "1000";
+    amt.value = item.a;
+    amt.setAttribute("aria-label", item.n + " value in rupees");
+    amt.addEventListener("input", function(){
+      item.a = Number(amt.value) || 0;
+      recalc();
+    });
+
+    var kill = el("button","kill");
+    kill.type = "button";
+    kill.innerHTML = "&times;";
+    kill.title = "Remove";
+    kill.setAttribute("aria-label","Remove " + item.n);
+    kill.addEventListener("click", function(){
+      list.splice(idx,1);
+      render();
+    });
+
+    row.appendChild(name);
+    row.appendChild(amt);
+    row.appendChild(kill);
+    return row;
+  }
+
+  /* ---------- render ---------- */
+
+  function fillList(node, list, builder, wide){
+    node.innerHTML = "";
+    for (var i=0;i<list.length;i++){
+      node.appendChild(builder(list[i], list, i, wide));
+    }
+    if (list.length === 0){
+      var empty = el("div");
+      empty.style.cssText = "font-size:13px;color:var(--ink-faint);padding:10px 0;";
+      empty.textContent = "Nothing here yet — add a line below.";
+      node.appendChild(empty);
+    }
+  }
+
+  function render(){
+    fillList(document.getElementById("listFixed"),  data.fixed,  simpleRow, true);
+    fillList(document.getElementById("listGoals"),  data.goals,  simpleRow, true);
+
+    var lf = document.getElementById("listFlex");
+    lf.innerHTML = "";
+    for (var i=0;i<data.flex.length;i++){
+      lf.appendChild(envRow(data.flex[i], i));
+    }
+    if (data.flex.length === 0){
+      var e = el("div");
+      e.style.cssText = "font-size:13px;color:var(--ink-faint);padding:10px 0;";
+      e.textContent = "Nothing here yet — add a category below.";
+      lf.appendChild(e);
+    }
+
+    fillList(document.getElementById("listAssets"), data.assets, nwRow);
+    fillList(document.getElementById("listDebts"),  data.debts,  nwRow);
+
+    recalc();
+    firstPaint = false;
+  }
+
+  /* ---------- maths ---------- */
+
+  function recalc(){
+    var inc   = Number(data.income) || 0;
+    var fixed = sum(data.fixed);
+    var goals = sum(data.goals);
+    var flex  = sum(data.flex);
+    var spent = sumSpent(data.flex);
+    var alloc = fixed + goals + flex;
+    var free  = inc - alloc;
+
+    document.getElementById("totFixed").textContent = money(fixed);
+    document.getElementById("totGoals").textContent = money(goals);
+    document.getElementById("totFlex").textContent  = money(flex);
+
+    /* hero */
+    var fig = document.getElementById("heroFig");
+    var cap = document.getElementById("heroCap");
+    fig.className = "hero-figure";
+    if (Math.abs(free) < 1){
+      fig.textContent = "₹0";
+      fig.classList.add("is-zero");
+      cap.innerHTML = "<strong>Every rupee has a job.</strong> This is what a finished budget looks like — not empty, just fully decided.";
+    } else if (free < 0){
+      fig.textContent = signed(free);
+      fig.classList.add("is-over");
+      cap.innerHTML = "<strong>You've assigned more than you earn.</strong> Trim " + money(free) + " from somewhere below, or this month ends in debt.";
+    } else {
+      fig.textContent = money(free);
+      cap.innerHTML = "<strong>still unassigned.</strong> Give it a job before the month does — savings counts as a job, and it's usually the right one.";
+    }
+
+    /* stats */
+    var savePct = inc > 0 ? (goals / inc) * 100 : 0;
+    var fixPct  = inc > 0 ? (fixed / inc) * 100 : 0;
+    var flexLeft = flex - spent;
+
+    document.getElementById("sSaved").textContent = savePct.toFixed(0) + "%";
+    document.getElementById("sFixed").textContent = fixPct.toFixed(0) + "%";
+    document.getElementById("sLeft").textContent  = signed(flexLeft);
+
+    /* split rule */
+    var base = Math.max(inc, alloc, 1);
+    document.getElementById("spFixed").style.width = (fixed / base * 100) + "%";
+    document.getElementById("spGoals").style.width = (goals / base * 100) + "%";
+    document.getElementById("spFlex").style.width  = (flex  / base * 100) + "%";
+
+    /* rail metrics */
+    var mSave = document.getElementById("mSave");
+    mSave.textContent = savePct.toFixed(0) + "%";
+    mSave.className = "metric-val" + (savePct >= 20 ? " good" : (savePct < 10 ? " warn" : ""));
+    document.getElementById("mSaveSay").textContent =
+      savePct >= 35 ? "Strong. Check it isn't costing you a life you'd miss." :
+      savePct >= 20 ? "This is the range where compounding starts to show." :
+      savePct >= 10 ? "A real habit. Push toward 20% as income grows." :
+                      "Below 10% — worth finding one category to cut.";
+
+    var mFix = document.getElementById("mFix");
+    mFix.textContent = fixPct.toFixed(0) + "%";
+    mFix.className = "metric-val" + (fixPct > 55 ? " warn" : (fixPct < 40 ? " good" : ""));
+    document.getElementById("mFixSay").textContent =
+      fixPct > 55 ? "Over half is locked before you decide anything. Hard to flex." :
+      fixPct > 40 ? "Manageable, but it limits how fast you can adjust." :
+                    "Plenty of room to move month to month.";
+
+    /* emergency fund: liquid assets vs monthly outgoings */
+    var monthly = fixed + flex;
+    var liquid = 0;
+    for (var i=0;i<data.assets.length;i++){
+      var nm = (data.assets[i].n || "").toLowerCase();
+      if (nm.indexOf("saving") > -1 || nm.indexOf("cash") > -1 ||
+          nm.indexOf("fd") > -1 || nm.indexOf("deposit") > -1 ||
+          nm.indexOf("emergency") > -1 || nm.indexOf("liquid") > -1){
+        liquid += Number(data.assets[i].a) || 0;
+      }
+    }
+    var months = monthly > 0 ? liquid / monthly : 0;
+    var mEf = document.getElementById("mEf");
+    mEf.textContent = months.toFixed(1) + "×";
+    mEf.className = "metric-val" + (months >= 3 ? " good" : (months < 1 ? " warn" : ""));
+    document.getElementById("mEfSay").textContent =
+      months >= 6 ? "Six months covered. Anything beyond this can go to work." :
+      months >= 3 ? "Three months covered — the usual floor. Build toward six." :
+      months >= 1 ? "One month of cover. Keep filling before investing more." :
+                    "Under a month of cover. This is the first thing to fix.";
+
+    /* net worth */
+    var ass = sum(data.assets);
+    var deb = sum(data.debts);
+    var nw  = ass - deb;
+    document.getElementById("nwVal").textContent = signed(nw);
+    document.getElementById("nwSub").textContent =
+      money(ass) + " owned, " + money(deb) + " owed" +
+      (nw < 0 ? " — negative for now, which is normal early on." : "");
+  }
+
+  /* ---------- add buttons ---------- */
+
+  document.addEventListener("click", function(ev){
+    var btn = ev.target.closest ? ev.target.closest(".add") : null;
+    if (!btn) return;
+    var kind = btn.getAttribute("data-add");
+    if (kind === "fixed")      data.fixed.push({n:"New fixed cost", a:0});
+    else if (kind === "goals") data.goals.push({n:"New goal", a:0});
+    else if (kind === "flex")  data.flex.push({n:"New category", a:0, s:0});
+    else if (kind === "asset") data.assets.push({n:"New asset", a:0});
+    else if (kind === "debt")  data.debts.push({n:"New debt", a:0});
+    render();
+  });
+
+  /* ---------- income ---------- */
+
+  var incomeInput = document.getElementById("income");
+  incomeInput.addEventListener("input", function(){
+    data.income = Number(incomeInput.value) || 0;
+    recalc();
+  });
+
+  /* ---------- tabs ---------- */
+
+  var tabs = document.querySelectorAll(".tab");
+  for (var t=0;t<tabs.length;t++){
+    tabs[t].addEventListener("click", function(){
+      var id = this.getAttribute("data-t");
+      for (var j=0;j<tabs.length;j++) tabs[j].setAttribute("aria-selected","false");
+      this.setAttribute("aria-selected","true");
+      var panels = document.querySelectorAll(".lesson");
+      for (var k=0;k<panels.length;k++) panels[k].classList.remove("on");
+      document.getElementById(id).classList.add("on");
+    });
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
