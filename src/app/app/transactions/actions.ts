@@ -102,6 +102,15 @@ export async function addTransactionsBulk(
   return { ok: true, count: data.length };
 }
 
+export async function deleteTransactionsBulk(ids: string[]): Promise<ActionResult & { count?: number }> {
+  const session = await requireUser();
+  const clean = (ids || []).filter((x) => typeof x === "string" && x.length > 0).slice(0, 5000);
+  if (clean.length === 0) return { ok: false, error: "Nothing selected." };
+  const res = await prisma.transaction.deleteMany({ where: { id: { in: clean }, userId: session.uid } });
+  revalidateAll();
+  return { ok: true, count: res.count };
+}
+
 export async function deleteTransaction(formData: FormData): Promise<ActionResult> {
   const session = await requireUser();
   const id = str(formData.get("id"));

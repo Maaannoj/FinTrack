@@ -1,10 +1,10 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
-import { deleteTransaction, updateTransaction } from "@/app/app/transactions/actions";
+import { deleteTransaction, updateTransaction, deleteTransactionsBulk } from "@/app/app/transactions/actions";
 import { EXPENSE_CATEGORIES, INCOME_CATEGORIES, categoryColor } from "@/lib/categories";
 import { useMoney } from "@/components/currency-context";
-import { dayLabel } from "@/lib/dates";
+import { dayLabel, monthLabel } from "@/lib/dates";
 import type { TxnView } from "@/lib/types";
 
 type Filter = "all" | "expense" | "income";
@@ -12,20 +12,26 @@ type Filter = "all" | "expense" | "income";
 export function TransactionList({ txns }: { txns: TxnView[] }) {
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState<Filter>("all");
+  const [monthF, setMonthF] = useState("");
+  const [selectMode, setSelectMode] = useState(false);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [pendingBulk, startBulk] = useTransition();
+
+  const months = useMemo(() => {
+    const s = new Set(txns.map((t) => t.dateISO.slice(0, 7)));
+    return [...s].sort().reverse();
+  }, [txns]);
 
   const filtered = useMemo(() => {
     const needle = q.trim().toLowerCase();
     return txns.filter((t) => {
       if (filter !== "all" && t.type !== filter) return false;
+      if (monthF && t.dateISO.slice(0, 7) !== monthF) return false;
       if (!needle) return true;
-      return (
-        t.category.toLowerCase().includes(needle) ||
-        (t.note || "").toLowerCase().includes(needle)
-      );
+      return t.category.toLowerCase().includes(needle) || (t.note || "").toLowerCase().includes(needle);
     });
-  }, [txns, q, filter]);
+  }, [txns, q, filter, monthF]);
 
-  // group by day (already sorted desc by the server)
   const groups = useMemo(() => {
     const g: { day: string; items: TxnView[] }[] = [];
     for (const t of filtered) {
@@ -36,35 +42,96 @@ export function TransactionList({ txns }: { txns: TxnView[] }) {
     return g;
   }, [filtered]);
 
+  function toggle(id: string) {
+    setSelected((prev) => {
+      const n = new Set(prev);
+      if (n.has(id)) n.delete(id);
+      else n.add(id);
+      return n;
+    });
+  }
+  function exitSelect() {
+    setSelectMode(false);
+    setSelected(new Set());
+  }
+  function bulkDelete() {
+    const ids = [...selected];
+    if (ids.length === 0) return;
+    if (!confirm(`Delete ${ids.length} transaction${ids.length > 1 ? "s" : ""}? This cannot be undone.`)) return;
+    startBulk(async () => {
+      await deleteTransactionsBulk(ids);
+      setSelected(new Set());
+      setSelectMode(false);
+    });
+  }
+
+  const allFilteredSelected = filtered.length > 0 && filtered.every((t) => selected.has(t.id));
+
   return (
     <div>
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-2.5">
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Search category or note…"
-          className="min-w-[200px] flex-1 rounded-xs border border-rule bg-card px-3 py-2 text-[14px] focus:border-ink focus:outline-none"
+          placeholder="Search category or note..."
+          className="min-w-[160px] flex-1 rounded-xs border border-rule bg-card px-3 py-2 text-[14px] focus:border-ink focus:outline-none"
         />
         <div className="inline-flex rounded-xs border border-rule p-0.5 text-[13px]">
           {(["all", "expense", "income"] as Filter[]).map((f) => (
             <button
               key={f}
               onClick={() => setFilter(f)}
-              className={
-                "rounded-[2px] px-3 py-1.5 font-medium capitalize transition-colors " +
-                (filter === f ? "bg-ground text-paper" : "text-ink-soft hover:text-ink")
-              }
+              className={"rounded-[2px] px-3 py-1.5 font-medium capitalize transition-colors " + (filter === f ? "bg-ground text-paper" : "text-ink-soft hover:text-ink")}
             >
               {f}
             </button>
           ))}
         </div>
+        {months.length > 1 && (
+          <select value={monthF} onChange={(e) => setMonthF(e.target.value)} className="rounded-xs border border-rule bg-card px-2.5 py-2 text-[13px] text-ink-soft focus:border-ink focus:outline-none">
+            <option value="">All months</option>
+            {months.map((m) => (
+              <option key={m} value={m}>{monthLabel(m)}</option>
+            ))}
+          </select>
+        )}
+        {!selectMode ? (
+          <button onClick={() => setSelectMode(true)} className="rounded-xs border border-rule px-3 py-2 text-[13px] font-medium text-ink-soft hover:border-ink-soft hover:text-ink">
+            Select
+          </button>
+        ) : (
+          <button onClick={exitSelect} className="rounded-xs border border-rule px-3 py-2 text-[13px] font-medium text-ink-soft hover:text-ink">
+            Cancel
+          </button>
+        )}
       </div>
 
+      {/* bulk action bar */}
+      {selectMode && (
+        <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xs border border-rule bg-card px-3 py-2">
+          <label className="flex cursor-pointer items-center gap-2 text-[13px] font-medium text-ink-soft">
+            <input
+              type="checkbox"
+              checked={allFilteredSelected}
+              onChange={(e) => setSelected(e.target.checked ? new Set(filtered.map((t) => t.id)) : new Set())}
+              className="h-4 w-4 accent-green"
+            />
+            Select all {monthF ? monthLabel(monthF) : "shown"} ({filtered.length})
+          </label>
+          <span className="flex-1" />
+          <span className="text-[13px] text-ink-soft">{selected.size} selected</span>
+          <button
+            onClick={bulkDelete}
+            disabled={selected.size === 0 || pendingBulk}
+            className="rounded-xs bg-red px-4 py-1.5 text-[13px] font-semibold text-paper hover:bg-red/90 disabled:opacity-40"
+          >
+            {pendingBulk ? "Deleting..." : `Delete ${selected.size || ""}`.trim()}
+          </button>
+        </div>
+      )}
+
       {groups.length === 0 ? (
-        <p className="py-10 text-center text-[14px] text-ink-faint">
-          No transactions match. Try clearing the search.
-        </p>
+        <p className="py-10 text-center text-[14px] text-ink-faint">No transactions match. Try clearing the filters.</p>
       ) : (
         <div className="mt-5 space-y-6">
           {groups.map((grp) => (
@@ -74,7 +141,7 @@ export function TransactionList({ txns }: { txns: TxnView[] }) {
               </div>
               <ul>
                 {grp.items.map((t) => (
-                  <Row key={t.id} t={t} />
+                  <Row key={t.id} t={t} selectMode={selectMode} checked={selected.has(t.id)} onToggle={() => toggle(t.id)} />
                 ))}
               </ul>
             </div>
@@ -85,7 +152,7 @@ export function TransactionList({ txns }: { txns: TxnView[] }) {
   );
 }
 
-function Row({ t }: { t: TxnView }) {
+function Row({ t, selectMode, checked, onToggle }: { t: TxnView; selectMode: boolean; checked: boolean; onToggle: () => void }) {
   const { money } = useMoney();
   const [editing, setEditing] = useState(false);
   const [pending, start] = useTransition();
@@ -107,6 +174,25 @@ function Row({ t }: { t: TxnView }) {
     );
   }
 
+  if (selectMode) {
+    return (
+      <li>
+        <button onClick={onToggle} className={"flex w-full items-center gap-3 border-b border-rule-soft py-2.5 text-left transition-colors " + (checked ? "bg-red/5" : "hover:bg-card")}>
+          <input type="checkbox" checked={checked} onChange={onToggle} onClick={(e) => e.stopPropagation()} className="h-4 w-4 flex-none accent-red" />
+          <span className="h-2.5 w-2.5 flex-none rounded-[2px]" style={{ background: categoryColor(t.category) }} />
+          <div className="min-w-0 flex-1">
+            <div className="truncate text-[14.5px] text-ink">{t.category}</div>
+            {t.note && <div className="truncate text-[12.5px] text-ink-faint">{t.note}</div>}
+          </div>
+          <span className={"tnum text-[14.5px] font-semibold " + (t.type === "income" ? "text-green" : "text-ink")}>
+            {t.type === "income" ? "+" : "-"}
+            {money(t.amount)}
+          </span>
+        </button>
+      </li>
+    );
+  }
+
   return (
     <li className="flex items-center gap-3 border-b border-rule-soft py-2.5">
       <span className="h-2.5 w-2.5 flex-none rounded-[2px]" style={{ background: categoryColor(t.category) }} />
@@ -114,10 +200,8 @@ function Row({ t }: { t: TxnView }) {
         <div className="truncate text-[14.5px] text-ink">{t.category}</div>
         {t.note && <div className="truncate text-[12.5px] text-ink-faint">{t.note}</div>}
       </div>
-      <span
-        className={"tnum text-[14.5px] font-semibold " + (t.type === "income" ? "text-green" : "text-ink")}
-      >
-        {t.type === "income" ? "+" : "−"}
+      <span className={"tnum text-[14.5px] font-semibold " + (t.type === "income" ? "text-green" : "text-ink")}>
+        {t.type === "income" ? "+" : "-"}
         {money(t.amount)}
       </span>
       <div className="flex items-center gap-0.5">
