@@ -8,6 +8,7 @@ import { CurrencyMenu } from "@/components/currency-menu";
 import { CurrencyProvider } from "@/components/currency-context";
 import { MovingBg } from "@/components/moving-bg";
 import { Tutorial } from "@/components/tutorial";
+import { LoveBot } from "@/components/lovebot";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
@@ -63,6 +64,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
         <BottomNav />
         <Tutorial />
+        <LoveBot name={firstName} />
       </div>
     </CurrencyProvider>
   );

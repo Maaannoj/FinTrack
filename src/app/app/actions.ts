@@ -26,6 +26,24 @@ export async function setCurrency(code: string): Promise<ActionResult> {
   return { ok: true };
 }
 
+/* ---------------- Monthly budget ---------------- */
+
+export async function setBudget(month: string, amount: number): Promise<ActionResult> {
+  const session = await requireUser();
+  if (!/^\d{4}-\d{2}$/.test(month)) return { ok: false, error: "Bad month." };
+  const amt = Math.max(0, Math.round(Number(amount) || 0));
+  const existing = await prisma.envelope.findFirst({
+    where: { userId: session.uid, month, group: "budget" },
+  });
+  if (existing) {
+    await prisma.envelope.updateMany({ where: { id: existing.id, userId: session.uid }, data: { amount: amt } });
+  } else {
+    await prisma.envelope.create({ data: { userId: session.uid, group: "budget", name: "Monthly budget", amount: amt, month } });
+  }
+  revalidatePath("/app");
+  return { ok: true };
+}
+
 /* ---------------- Envelopes (budget planner) ---------------- */
 
 export async function saveEnvelope(formData: FormData): Promise<ActionResult> {

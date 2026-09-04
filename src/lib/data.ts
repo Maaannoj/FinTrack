@@ -31,6 +31,11 @@ export async function getEnvelopes(userId: string, month: string) {
   });
 }
 
+export async function getBudget(userId: string, month: string): Promise<number> {
+  const e = await prisma.envelope.findFirst({ where: { userId, month, group: "budget" } });
+  return e?.amount ?? 0;
+}
+
 export async function getNetWorth(userId: string) {
   return prisma.netWorthItem.findMany({
     where: { userId },

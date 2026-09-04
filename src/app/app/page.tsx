@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/session";
-import { getRangeTransactions, getRecentTransactions, getEnvelopes, getNetWorth } from "@/lib/data";
+import { getRangeTransactions, getRecentTransactions, getEnvelopes, getNetWorth, getBudget } from "@/lib/data";
 import {
   currentMonthKey,
   monthKey,
@@ -31,6 +31,7 @@ import { Heatmap } from "@/components/charts/heatmap";
 import { StackedBars } from "@/components/charts/stacked-bars";
 import { TransactionForm } from "@/components/transaction-form";
 import { Planner, type EnvView, type NWView } from "@/components/planner";
+import { BudgetCard } from "@/components/budget-card";
 
 const DAY = 86400000;
 
@@ -74,12 +75,14 @@ export default async function Dashboard({
   const twelveStart = monthRange(twelveKeys[0]).start;
   const twelveEnd = monthRange(twelveKeys[twelveKeys.length - 1]).end;
 
-  const [periodTxns, twelveTxns, recent, envelopes, netWorth] = await Promise.all([
+  const cmk = currentMonthKey();
+  const [periodTxns, twelveTxns, recent, envelopes, netWorth, monthlyBudget] = await Promise.all([
     getRangeTransactions(session.uid, range.start, range.end),
     getRangeTransactions(session.uid, twelveStart, twelveEnd),
     getRecentTransactions(session.uid, 6),
     getEnvelopes(session.uid, range.anchor),
     getNetWorth(session.uid),
+    getBudget(session.uid, cmk),
   ]);
 
   const { spent, earned, net } = totals(periodTxns);
@@ -97,6 +100,7 @@ export default async function Dashboard({
 
   // 12-month series
   const perMonth = byMonth(twelveTxns);
+  const monthSpent = perMonth[cmk]?.spent || 0;
   const trendPoints = twelveKeys.map((k) => ({ label: monthShort(k), spent: perMonth[k]?.spent || 0, earned: perMonth[k]?.earned || 0 }));
   const savingsSeries = twelveKeys.map((k) => {
     const e = perMonth[k]?.earned || 0;
@@ -220,6 +224,11 @@ export default async function Dashboard({
         <StatCard label="Income" value={money(earned)} tone="green" />
         <StatCard label="Net" value={signed(net)} tone={net >= 0 ? "green" : "red"} hint="income - spending" />
         <StatCard label="Savings rate" value={earned > 0 ? `${savingsRate.toFixed(0)}%` : "-"} tone={savingsRate >= 20 ? "green" : savingsRate < 10 && earned > 0 ? "red" : "ochre"} hint={earned > 0 ? "of income kept" : "add income to see"} />
+      </div>
+
+      {/* Monthly budget */}
+      <div className="mt-6">
+        <BudgetCard month={cmk} monthLabel={monthLabel(cmk)} budget={monthlyBudget} spent={monthSpent} />
       </div>
 
       {/* Quick add + recent */}
